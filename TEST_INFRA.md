@@ -136,3 +136,12 @@ node tests/compendium-tier5.cjs --suite=browser
 The default `all` suite runs 12 Node loader checks, 12 real-browser engine/scene checks, and 8 live-app checks. It uses local models and actual rendered scenes; synthetic builders and deliberate failures exercise specific lifecycle/error paths. Expected-error cases reset diagnostic gates after their intentional failures; ordinary app paths retain clean-error assertions.
 
 Run GPU-heavy suites and screenshot capture sequentially. For slow screenshot environments, `--screenshots=<dir> --timeout-ms=60000` allows extra readiness time without changing the functional test assertions. Any production change should be verified with both runners; preserve byte-identical HTML mirrors.
+
+
+## 7. Audio Rendering and Integration
+
+```bash
+node tests/compendium-audio.cjs
+```
+
+This runner reuses the browser harness without running its CLI suite on import. It renders all 40 scenario/choice tracks through Chrome's actual OfflineAudioContext and checks non-silent RMS, clipping bounds, silent tails, and released sources. It also checks scheduled-source cancellation, mute/unavailable audio, and real UI choices, mute, navigation, and page-exit cleanup. It requires the same Chrome/WebSocket prerequisites as the other browser suites.

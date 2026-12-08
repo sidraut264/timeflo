@@ -18,6 +18,7 @@ Open `http://localhost:8000/games/puzzles/existential_philosophical_game_compend
 | --- | --- |
 | `games/puzzles/existential_philosophical_game_compendium.html` | Application, scenario text, local CSS, and UI |
 | `existential_philosophical_game_compendium.html` | Root mirror |
+| `games/puzzles/compendium-audio.js` | Procedural sound effects for all 20 scenarios and outcome branches |
 | `games/puzzles/compendium-3d.js` | Stage engine, lifecycle, animation director, and scene helpers |
 | `games/puzzles/compendium-glb-loader.js` | Compact glTF 2.0 binary loader and isolated model clones |
 | `games/puzzles/compendium-scenes-p1.js` | Ten moral-dilemma scenes (`p1_1`–`p1_10`) |
@@ -25,6 +26,7 @@ Open `http://localhost:8000/games/puzzles/existential_philosophical_game_compend
 | `games/puzzles/assets/compendium-glb/` | 22 generated local GLB models |
 | `scripts/build-compendium-glbs.mjs` | Deterministic model generator and validation |
 | `tests/compendium-browser.cjs` | Browser regression and screenshot runner |
+| `tests/compendium-audio.cjs` | Actual audio rendering, mute, cancellation, and source cleanup checks |
 | `tests/compendium-tier5.cjs` | Loader, engine, and adversarial app checks |
 
 Three.js is reused from `games/zen/cloud-hop/vendor/three.module.js`. The page loads no external scripts, fonts, or models. Vercel excludes the development scripts, tests, and docs; the HTML, scene modules, vendored Three.js, and GLB assets are served as static files.
@@ -67,10 +69,16 @@ Run browser and adversarial checks sequentially to avoid competing software-rend
 ```bash
 node tests/compendium-browser.cjs --tier=all --timeout-ms=20000
 node tests/compendium-tier5.cjs --timeout-ms=20000
+node tests/compendium-audio.cjs
 ```
 
 See [TEST_INFRA.md](TEST_INFRA.md) for prerequisites, CLI options, and screenshot capture, and [TEST_READY.md](TEST_READY.md) for the verified results.
 
 ## Completion
 
-The asset pipeline, loader, stage engine, both scene decks, HTML integration, and final verification are complete. Final verification passed 74 browser regression checks and 32 Tier 5 checks. Independent visual review approved the 43-image representative capture after the breakroom scene's detached forearm was replaced with a geometric player-action pointer. Independent review, fresh coverage challenges, forensic audit, and final acceptance audit passed. The generator reproduced all 22 production GLBs byte-for-byte.
+The asset pipeline, loader, stage engine, both scene decks, HTML integration, and final verification are complete. The base 3D upgrade passed 74 browser regression checks and 32 Tier 5 checks. Subsequent audio-enhancement verification is recorded separately in `TEST_READY.md`. Independent visual review approved the 43-image representative capture after the breakroom scene's detached forearm was replaced with a geometric player-action pointer. Independent review, fresh coverage challenges, forensic audit, and final acceptance audit passed. The generator reproduced all 22 production GLBs byte-for-byte.
+
+
+## Audio
+
+A shared Web Audio master gain controls interface tones and local procedural scene effects. Each choice starts its scenario soundtrack when 3D playback starts, with cues such as tram wheels, water, monitor beeps, notifications, typing, and checkout sounds. Tracks end within the 2300ms playback window. Navigation, mute, tab hiding, and page exit cancel scheduled sources and disconnect their nodes. Reduced-motion playback omits scene tracks; interface feedback remains available. No downloaded audio files or external sound service is required.

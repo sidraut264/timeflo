@@ -38,7 +38,9 @@
 - **Global Error Gate (All Tiers & Screenshots)**:
   - Zero `Runtime.exceptionThrown`, zero `Network.loadingFailed`, zero HTTP `>= 400`, zero external CDN requests, zero WebGL console errors, `contextLostCount === 0`
 
-## Final Verification — 2026-12-08
+## 3D Upgrade Baseline — 2026-12-08
+
+These acceptance results describe the completed 3D upgrade before the subsequent scene-audio enhancement. See the audio verification section below for that update.
 
 | Check | Result |
 | --- | --- |
@@ -56,3 +58,16 @@ Tier 5 covers malformed GLB input, hierarchy/accessor bounds, clone isolation, d
 Functional test waits remained 20000ms. The final screenshot run used a 60000ms readiness wait after concurrent Chrome runs encountered timeouts; the successful functional suites then ran sequentially at their original timeout. Browser processes and temporary profiles created by the final verification runs were cleaned up.
 
 The visual verdict covers representative setup and final A/B views, mobile layouts, depth/lighting, recognizable props, outcome contrast, and stage framing. It does not claim measured user preference or exhaustive frame-by-frame review. Temporary captures and local orchestration records are excluded from the change; reproduce captures with the command above.
+
+## Scene Audio Enhancement — 2026-12-08
+
+Added local procedural sound effects for all 20 scenarios, a shared master gain for interface and scene sounds, and cancellation on mute, navigation, tab hiding, and page exit. Reduced-motion choices omit scene tracks. Audio starts with user interaction and requires no downloaded assets.
+
+Verification on the audio update:
+
+- `node tests/compendium-audio.cjs` — PASS: all 40 scenario/choice tracks rendered through actual OfflineAudioContext with non-silent output, bounded peaks, silent tails, and no remaining sources. Cancellation, unavailable audio, user-activated running context, mute/unmute, real choices, dossier navigation, hidden tabs, page exit, and reduced motion passed.
+- `node tests/compendium-tier5.cjs --timeout-ms=20000` — **32/32 PASS**, including unavailable/throwing audio contexts and rejected resume promises.
+- `node tests/compendium-browser.cjs --tier=all --timeout-ms=20000` — **74/74 PASS**, including both choices across all 20 scenes and all three complete playthroughs.
+- HTML mirrors remain byte-identical; JavaScript syntax and whitespace checks pass.
+
+These audio-update tests were executed by the implementing agent; the independent audit verdicts in the baseline section describe the earlier 3D upgrade.

@@ -734,17 +734,26 @@
         import { sceneDirector } from '@compendium/compendium-3d.js';
         import { scenesP1 } from '@compendium/compendium-scenes-p1.js';
         import { scenesP2 } from '@compendium/compendium-scenes-p2.js';
+        import { createScenarioAudio } from '@compendium/compendium-audio.js';
 
         const REPO_ROOT = location.pathname.includes('/games/puzzles/') ? '../..' : '.';
 
         // Multi-Layered Web Audio API Synthesizer
         const soundEngine = {
             ctx: null,
+            output: null,
+            outputContext: null,
             muted: false,
             init() {
                 if (!this.ctx) {
                     const AudioCtx = window.AudioContext || window.webkitAudioContext;
                     this.ctx = new AudioCtx();
+                }
+                if (this.outputContext !== this.ctx) {
+                    this.output = this.ctx.createGain();
+                    this.output.gain.value = this.muted ? 0 : 0.65;
+                    this.output.connect(this.ctx.destination);
+                    this.outputContext = this.ctx;
                 }
                 if (this.ctx && this.ctx.state === 'suspended') {
                     this.ctx.resume()?.catch?.(() => {});
@@ -752,6 +761,8 @@
             },
             toggleMute() {
                 this.muted = !this.muted;
+                if (this.output) this.output.gain.value = this.muted ? 0 : 0.65;
+                if (this.muted) this.stopScenario();
                 const label = document.getElementById('audio-label');
                 const dot = document.getElementById('audio-dot');
                 if (this.muted) {
@@ -776,7 +787,8 @@
                     gain.gain.setValueAtTime(0.14, now);
                     gain.gain.linearRampToValueAtTime(0.001, now + 0.065);
                     osc.connect(gain);
-                    gain.connect(this.ctx.destination);
+                    gain.connect(this.output);
+                    osc.onended = () => { osc.disconnect(); gain.disconnect(); };
                     osc.start(now);
                     osc.stop(now + 0.07);
                 } catch (e) {}
@@ -795,7 +807,8 @@
                         gain.gain.setValueAtTime(0.08, now + idx * 0.045);
                         gain.gain.exponentialRampToValueAtTime(0.001, now + idx * 0.045 + 0.28);
                         osc.connect(gain);
-                        gain.connect(this.ctx.destination);
+                        gain.connect(this.output);
+                        osc.onended = () => { osc.disconnect(); gain.disconnect(); };
                         osc.start(now + idx * 0.045);
                         osc.stop(now + idx * 0.045 + 0.29);
                     });
@@ -814,13 +827,26 @@
                         gain.gain.setValueAtTime(0.07, now + i * 0.055);
                         gain.gain.exponentialRampToValueAtTime(0.001, now + i * 0.055 + 0.22);
                         osc.connect(gain);
-                        gain.connect(this.ctx.destination);
+                        gain.connect(this.output);
+                        osc.onended = () => { osc.disconnect(); gain.disconnect(); };
                         osc.start(now + i * 0.055);
                         osc.stop(now + i * 0.055 + 0.23);
                     });
                 } catch (e) {}
-            }
+            },
+            playScenario(id, choice) {
+                // Reduced motion completes immediately; avoid a trailing scene soundtrack.
+                if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+                scenarioAudio.play(id, choice);
+            },
+            stopScenario() { scenarioAudio.stop(); },
+            get activeSceneVoices() { return scenarioAudio.activeVoices; }
         };
+        const scenarioAudio = createScenarioAudio(soundEngine);
+        document.addEventListener('visibilitychange', () => {
+            if (document.hidden) soundEngine.stopScenario();
+        });
+        window.addEventListener('pagehide', () => soundEngine.stopScenario());
 
         // ============================================================================
         // DECK I: THE 10 CANONICAL PHILOSOPHICAL DILEMMAS (WITH ANIMATED CUSTOM SVGS)
@@ -1652,6 +1678,7 @@
             },
 
             cancelAction() {
+                soundEngine.stopScenario();
                 this._renderToken = (this._renderToken || 0) + 1;
                 if (sceneDirector) sceneDirector.cancel();
                 this.animating = false;
@@ -1700,6 +1727,7 @@
 
                 const startPlayback = () => {
                     const scene = sceneDirector.prepare(scenario, choice);
+                    soundEngine.playScenario(scenario.id, choice.key);
                     sceneDirector.play(
                         scene,
                         () => {
