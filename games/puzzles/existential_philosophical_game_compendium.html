@@ -4,40 +4,278 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>The Existential Compendium</title>
-    <script src="https://cdn.tailwindcss.com"></script>
-    <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Plus+Jakarta+Sans:wght@400;500;600;700&family=Space+Mono:ital,wght@0,400;0,700;1,400&display=swap" rel="stylesheet">
+    <link rel="icon" href="data:,">
     <script>
-        tailwind.config = {
-            darkMode: 'class',
-            theme: {
-                extend: {
-                    colors: {
-                        obsidian: '#f4f3ef',
-                        charcoal: '#eeede8',
-                        panel: '#ffffff',
-                        borderDim: '#d6d5ce',
-                        cream: '#242622',
-                        creamMuted: '#666b63',
-                        ochre: '#93642f',
-                        sage: '#476b5b',
-                        rust: '#a94e42',
-                        slate: '#6d7185'
-                    },
-                    fontFamily: {
-                        serif: ['Instrument Serif', 'Georgia', 'serif'],
-                        sans: ['Plus Jakarta Sans', 'sans-serif'],
-                        mono: ['Space Mono', 'monospace']
-                    }
+        (() => {
+            const repoRoot = location.pathname.includes('/games/puzzles/') ? '../..' : '.';
+            const im = document.createElement('script');
+            im.type = 'importmap';
+            im.textContent = JSON.stringify({
+                imports: {
+                    '@compendium/': new URL(`${repoRoot}/games/puzzles/`, location.href).href
                 }
-            }
-        }
+            });
+            document.head.appendChild(im);
+        })();
     </script>
     <style>
-        * { -webkit-tap-highlight-color: transparent; box-sizing: border-box; }
-        body { margin: 0; background: #f4f3ef; color: #242622; font-family: 'Plus Jakarta Sans', sans-serif; }
-        button { touch-action: manipulation; }
+        /* Preflight Essentials */
+        *, ::before, ::after { -webkit-tap-highlight-color: transparent; box-sizing: border-box; border-width: 0; border-style: solid; border-color: #d6d5ce; }
+        html { line-height: 1.5; -webkit-text-size-adjust: 100%; tab-size: 4; }
+        body { margin: 0; line-height: inherit; background: #f4f3ef; color: #242622; font-family: 'Plus Jakarta Sans', sans-serif; }
+        h1, h2, h3, h4, h5, h6 { font-size: inherit; font-weight: inherit; margin: 0; }
+        p { margin: 0; }
+        button { font-family: inherit; font-feature-settings: inherit; font-variation-settings: inherit; font-size: 100%; font-weight: inherit; line-height: inherit; letter-spacing: inherit; color: inherit; margin: 0; padding: 0; text-transform: none; background-color: transparent; background-image: none; cursor: pointer; touch-action: manipulation; }
         button:focus-visible { outline: 2px solid #476b5b; outline-offset: 4px; }
         button:disabled { cursor: default; }
+        svg, canvas { display: block; vertical-align: middle; }
+
+        /* Layout & Positioning */
+        .relative { position: relative; }
+        .fixed { position: fixed; }
+        .absolute { position: absolute; }
+        .sticky { position: sticky; }
+        .inset-0 { inset: 0px; }
+        .top-0 { top: 0px; }
+        .bottom-0 { bottom: 0px; }
+        .bottom-2\.5 { bottom: 0.625rem; }
+        .left-3 { left: 0.75rem; }
+        .right-3 { right: 0.75rem; }
+        .-top-8 { top: -2rem; }
+        .-right-8 { right: -2rem; }
+        .z-10 { z-index: 10; }
+        .z-40 { z-index: 40; }
+        .z-50 { z-index: 50; }
+        .overflow-hidden { overflow: hidden; }
+        .overflow-y-auto { overflow-y: auto; }
+        .pointer-events-none { pointer-events: none; }
+
+        /* Flex & Grid (before .hidden so hidden always wins) */
+        .flex { display: flex; }
+        .grid { display: grid; }
+        .hidden { display: none; }
+        .flex-col { flex-direction: column; }
+        .flex-wrap { flex-wrap: wrap; }
+        .flex-1 { flex: 1 1 0%; }
+        .shrink-0 { flex-shrink: 0; }
+        .items-center { align-items: center; }
+        .items-start { align-items: flex-start; }
+        .justify-between { justify-content: space-between; }
+        .justify-center { justify-content: center; }
+        .grid-cols-1 { grid-template-columns: repeat(1, minmax(0, 1fr)); }
+        .grid-cols-4 { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+        .gap-1\.5 { gap: 0.375rem; }
+        .gap-2 { gap: 0.5rem; }
+        .gap-2\.5 { gap: 0.625rem; }
+        .gap-4 { gap: 1rem; }
+
+        /* Sizing */
+        .min-h-screen { min-height: 100vh; }
+        .w-1\.5 { width: 0.375rem; }
+        .w-2 { width: 0.5rem; }
+        .w-6 { width: 1.5rem; }
+        .w-36 { width: 9rem; }
+        .w-48 { width: 12rem; }
+        .w-full { width: 100%; }
+        .max-w-md { max-width: 28rem; }
+        .max-w-lg { max-width: 32rem; }
+        .h-1 { height: 0.25rem; }
+        .h-1\.5 { height: 0.375rem; }
+        .h-2 { height: 0.5rem; }
+        .h-3\.5 { height: 0.875rem; }
+        .h-36 { height: 9rem; }
+        .h-48 { height: 12rem; }
+        .h-56 { height: 14rem; }
+        .h-full { height: 100%; }
+        .max-h-52 { max-height: 13rem; }
+        .max-h-\[85vh\] { max-height: 85vh; }
+
+        /* Spacing */
+        .mx-auto { margin-left: auto; margin-right: auto; }
+        .my-auto { margin-top: auto; margin-bottom: auto; }
+        .mt-0\.5 { margin-top: 0.125rem; }
+        .mt-1 { margin-top: 0.25rem; }
+        .mt-1\.5 { margin-top: 0.375rem; }
+        .mt-2 { margin-top: 0.5rem; }
+        .mt-2\.5 { margin-top: 0.625rem; }
+        .mt-3 { margin-top: 0.75rem; }
+        .mt-3\.5 { margin-top: 0.875rem; }
+        .mt-4 { margin-top: 1rem; }
+        .mb-1 { margin-bottom: 0.25rem; }
+        .mb-1\.5 { margin-bottom: 0.375rem; }
+        .mb-2 { margin-bottom: 0.5rem; }
+        .mr-1\.5 { margin-right: 0.375rem; }
+        .ml-2 { margin-left: 0.5rem; }
+        .p-0\.5 { padding: 0.125rem; }
+        .p-3 { padding: 0.75rem; }
+        .p-3\.5 { padding: 0.875rem; }
+        .p-4 { padding: 1rem; }
+        .p-5 { padding: 1.25rem; }
+        .px-1\.5 { padding-left: 0.375rem; padding-right: 0.375rem; }
+        .px-2 { padding-left: 0.5rem; padding-right: 0.5rem; }
+        .px-2\.5 { padding-left: 0.625rem; padding-right: 0.625rem; }
+        .px-3 { padding-left: 0.75rem; padding-right: 0.75rem; }
+        .px-3\.5 { padding-left: 0.875rem; padding-right: 0.875rem; }
+        .px-4 { padding-left: 1rem; padding-right: 1rem; }
+        .py-0\.5 { padding-top: 0.125rem; padding-bottom: 0.125rem; }
+        .py-1 { padding-top: 0.25rem; padding-bottom: 0.25rem; }
+        .py-1\.5 { padding-top: 0.375rem; padding-bottom: 0.375rem; }
+        .py-2 { padding-top: 0.5rem; padding-bottom: 0.5rem; }
+        .py-2\.5 { padding-top: 0.625rem; padding-bottom: 0.625rem; }
+        .py-3 { padding-top: 0.75rem; padding-bottom: 0.75rem; }
+        .py-4 { padding-top: 1rem; padding-bottom: 1rem; }
+        .pt-1 { padding-top: 0.25rem; }
+        .pt-2 { padding-top: 0.5rem; }
+        .pt-3 { padding-top: 0.75rem; }
+        .pt-4 { padding-top: 1rem; }
+        .pb-3 { padding-bottom: 0.75rem; }
+        .pb-3\.5 { padding-bottom: 0.875rem; }
+        .pr-1 { padding-right: 0.25rem; }
+        .space-x-1 > :not([hidden]) ~ :not([hidden]) { margin-left: 0.25rem; }
+        .space-x-1\.5 > :not([hidden]) ~ :not([hidden]) { margin-left: 0.375rem; }
+        .space-x-2 > :not([hidden]) ~ :not([hidden]) { margin-left: 0.5rem; }
+        .space-y-1 > :not([hidden]) ~ :not([hidden]) { margin-top: 0.25rem; }
+        .space-y-1\.5 > :not([hidden]) ~ :not([hidden]) { margin-top: 0.375rem; }
+        .space-y-2 > :not([hidden]) ~ :not([hidden]) { margin-top: 0.5rem; }
+        .space-y-2\.5 > :not([hidden]) ~ :not([hidden]) { margin-top: 0.625rem; }
+        .space-y-3\.5 > :not([hidden]) ~ :not([hidden]) { margin-top: 0.875rem; }
+        .space-y-4 > :not([hidden]) ~ :not([hidden]) { margin-top: 1rem; }
+        .space-y-5 > :not([hidden]) ~ :not([hidden]) { margin-top: 1.25rem; }
+
+        /* Typography */
+        .font-serif { font-family: 'Instrument Serif', Georgia, serif; }
+        .font-sans { font-family: 'Plus Jakarta Sans', sans-serif; }
+        .text-\[8px\] { font-size: 8px; }
+        .text-\[9px\] { font-size: 9px; }
+        .text-\[10px\] { font-size: 10px; }
+        .text-\[11px\] { font-size: 11px; }
+        .text-xs { font-size: 0.75rem; line-height: 1rem; }
+        .text-lg { font-size: 1.125rem; line-height: 1.75rem; }
+        .text-2xl { font-size: 1.5rem; line-height: 2rem; }
+        .text-3xl { font-size: 1.875rem; line-height: 2.25rem; }
+        .font-semibold { font-weight: 600; }
+        .font-bold { font-weight: 700; }
+        .italic { font-style: italic; }
+        .uppercase { text-transform: uppercase; }
+        .text-left { text-align: left; }
+        .text-center { text-align: center; }
+        .leading-none { line-height: 1; }
+        .leading-tight { line-height: 1.25; }
+        .leading-snug { line-height: 1.375; }
+        .leading-normal { line-height: 1.5; }
+        .leading-relaxed { line-height: 1.625; }
+        .tracking-tight { letter-spacing: -0.025em; }
+        .tracking-wider { letter-spacing: 0.05em; }
+        .tracking-widest { letter-spacing: 0.1em; }
+        .whitespace-nowrap { white-space: nowrap; }
+
+        /* Theme Colors */
+        .text-obsidian { color: #f4f3ef; }
+        .text-cream { color: #242622; }
+        .text-cream\/90 { color: rgb(36 38 34 / 0.9); }
+        .text-creamMuted { color: #666b63; }
+        .text-ochre { color: #93642f; }
+        .text-sage { color: #476b5b; }
+        .text-rust { color: #a94e42; }
+        .text-slate { color: #6d7185; }
+
+        .bg-obsidian { background-color: #f4f3ef; }
+        .bg-obsidian\/70 { background-color: rgb(244 243 239 / 0.7); }
+        .bg-obsidian\/75 { background-color: rgb(244 243 239 / 0.75); }
+        .bg-obsidian\/80 { background-color: rgb(244 243 239 / 0.8); }
+        .bg-obsidian\/85 { background-color: rgb(244 243 239 / 0.85); }
+        .bg-obsidian\/90 { background-color: rgb(244 243 239 / 0.9); }
+        .bg-charcoal { background-color: #eeede8; }
+        .bg-charcoal\/90 { background-color: rgb(238 237 232 / 0.9); }
+        .bg-charcoal\/95 { background-color: rgb(238 237 232 / 0.95); }
+        .bg-panel { background-color: #ffffff; }
+        .bg-borderDim { background-color: #d6d5ce; }
+        .bg-cream\/60 { background-color: rgb(36 38 34 / 0.6); }
+        .bg-ochre { background-color: #93642f; }
+        .bg-ochre\/10 { background-color: rgb(147 100 47 / 0.1); }
+        .bg-ochre\/15 { background-color: rgb(147 100 47 / 0.15); }
+        .bg-ochre\/20 { background-color: rgb(147 100 47 / 0.2); }
+        .bg-sage { background-color: #476b5b; }
+        .bg-sage\/10 { background-color: rgb(71 107 91 / 0.1); }
+        .bg-sage\/15 { background-color: rgb(71 107 91 / 0.15); }
+        .bg-sage\/20 { background-color: rgb(71 107 91 / 0.2); }
+        .bg-rust { background-color: #a94e42; }
+        .bg-rust\/10 { background-color: rgb(169 78 66 / 0.1); }
+        .bg-rust\/20 { background-color: rgb(169 78 66 / 0.2); }
+        .bg-slate { background-color: #6d7185; }
+
+        /* Borders & Radii */
+        .border { border-width: 1px; }
+        .border-2 { border-width: 2px; }
+        .border-b { border-bottom-width: 1px; }
+        .border-t { border-top-width: 1px; }
+        .border-t-2 { border-top-width: 2px; }
+        .border-borderDim { border-color: #d6d5ce; }
+        .border-borderDim\/60 { border-color: rgb(214 213 206 / 0.6); }
+        .border-borderDim\/70 { border-color: rgb(214 213 206 / 0.7); }
+        .border-ochre { border-color: #93642f; }
+        .border-ochre\/30 { border-color: rgb(147 100 47 / 0.3); }
+        .border-ochre\/40 { border-color: rgb(147 100 47 / 0.4); }
+        .border-sage { border-color: #476b5b; }
+        .border-sage\/30 { border-color: rgb(71 107 91 / 0.3); }
+        .border-sage\/40 { border-color: rgb(71 107 91 / 0.4); }
+        .border-sage\/50 { border-color: rgb(71 107 91 / 0.5); }
+        .border-rust\/40 { border-color: rgb(169 78 66 / 0.4); }
+        .rounded { border-radius: 0.25rem; }
+        .rounded-lg { border-radius: 0.5rem; }
+        .rounded-xl { border-radius: 0.75rem; }
+        .rounded-2xl { border-radius: 1rem; }
+        .rounded-full { border-radius: 9999px; }
+        .rounded-l { border-top-left-radius: 0.25rem; border-bottom-left-radius: 0.25rem; }
+        .rounded-r { border-top-right-radius: 0.25rem; border-bottom-right-radius: 0.25rem; }
+
+        /* Effects & Transitions */
+        .backdrop-blur-md { -webkit-backdrop-filter: blur(12px); backdrop-filter: blur(12px); }
+        .backdrop-blur-sm { -webkit-backdrop-filter: blur(4px); backdrop-filter: blur(4px); }
+        .blur-2xl { filter: blur(40px); }
+        .transition { transition-property: color, background-color, border-color, text-decoration-color, fill, stroke, opacity, box-shadow, transform, filter, backdrop-filter; transition-timing-function: cubic-bezier(0.4, 0, 0.2, 1); transition-duration: 150ms; }
+        .transition-all { transition-property: all; transition-timing-function: cubic-bezier(0.4, 0, 0.2, 1); transition-duration: 150ms; }
+        .transition-colors { transition-property: color, background-color, border-color, text-decoration-color, fill, stroke; transition-timing-function: cubic-bezier(0.4, 0, 0.2, 1); transition-duration: 150ms; }
+        .duration-500 { transition-duration: 500ms; }
+        .duration-700 { transition-duration: 700ms; }
+
+        /* Interactive & Pseudo States */
+        .hover\:bg-amber-400:hover { background-color: #fbbf24; }
+        .hover\:bg-teal-300:hover { background-color: #5eead4; }
+        .hover\:bg-charcoal:hover { background-color: #eeede8; }
+        .hover\:bg-charcoal\/60:hover { background-color: rgb(238 237 232 / 0.6); }
+        .hover\:bg-creamMuted:hover { background-color: #666b63; }
+        .hover\:bg-ochre:hover { background-color: #93642f; }
+        .hover\:bg-sage:hover { background-color: #476b5b; }
+        .hover\:border-ochre:hover { border-color: #93642f; }
+        .hover\:border-ochre\/50:hover { border-color: rgb(147 100 47 / 0.5); }
+        .hover\:border-sage:hover { border-color: #476b5b; }
+        .hover\:text-cream:hover { color: #242622; }
+        .hover\:text-obsidian:hover { color: #f4f3ef; }
+        .hover\:text-ochre:hover { color: #93642f; }
+        .hover\:text-sage:hover { color: #476b5b; }
+        .hover\:opacity-95:hover { opacity: 0.95; }
+        .hover\:underline:hover { text-decoration-line: underline; }
+        .group:hover .group-hover\:text-cream { color: #242622; }
+        .group:hover .group-hover\:text-ochre { color: #93642f; }
+        .group:hover .group-hover\:text-sage { color: #476b5b; }
+        .disabled\:opacity-30:disabled { opacity: 0.3; }
+        .active\:scale-\[0\.99\]:active { transform: scale(0.99); }
+        .selection\:bg-ochre *::selection, .selection\:bg-ochre::selection { background-color: #93642f; }
+        .selection\:text-obsidian *::selection, .selection\:text-obsidian::selection { color: #f4f3ef; }
+
+        /* Responsive sm: (>= 640px) */
+        @media (min-width: 640px) {
+            .sm\:flex-row { flex-direction: row; }
+            .sm\:grid-cols-2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+            .sm\:h-64 { height: 16rem; }
+            .sm\:p-5 { padding: 1.25rem; }
+            .sm\:text-3xl { font-size: 1.875rem; line-height: 2.25rem; }
+            .sm\:text-4xl { font-size: 2.25rem; line-height: 2.5rem; }
+            .sm\:text-sm { font-size: 0.875rem; line-height: 1.25rem; }
+        }
+
+        /* Editorial Compendium Overrides (Preserved from Original Lines 41-79) */
         .font-mono { font-family: 'Plus Jakarta Sans', sans-serif !important; letter-spacing: 0 !important; }
         .shadow-xl, .shadow-2xl, .shadow-lg { box-shadow: none !important; }
         .border-2, .border-t-2 { border-width: 1px; }
@@ -55,9 +293,7 @@
         #stage-card-border > div:first-child > div { flex-wrap: wrap; gap: 6px; }
         #case-domain-badge { display: none; }
         #svg-stage-wrapper { background: #deded8; height: auto; aspect-ratio: 360 / 205; }
-        #svg-canvas-container svg { overflow: hidden; }
-        #svg-canvas-container svg > rect:first-child { fill: #deded8; }
-        #svg-canvas-container svg text { font-family: 'Plus Jakarta Sans', sans-serif; }
+        #svg-canvas-container canvas { width: 100%; height: 100%; display: block; touch-action: pan-y; }
         #svg-stage-wrapper > .absolute { display: none; }
         #scene-controls { display: flex; align-items: center; gap: 12px; padding: 12px 16px; border-bottom: 1px solid #d6d5ce; background: #eeede8; }
         #scene-status { margin: 0; flex: 1; font-size: 12px; line-height: 1.5; }
@@ -389,7 +625,7 @@
             <div class="bg-panel border-2 border-borderDim rounded-2xl p-5 glow-amber space-y-5">
                 
                 <!-- Header -->
-                <div class="flex items-start justify-between border-b border-borderDim pb-3.5">
+                <div class="flex items-start justify-between gap-2 border-b border-borderDim pb-3.5">
                     <div>
                         <span class="font-mono text-[10px] bg-ochre/15 text-ochre border border-ochre/40 px-2 py-0.5 rounded uppercase">
                             A reflection on your choices
@@ -398,7 +634,7 @@
                             Your philosophical portrait
                         </h1>
                     </div>
-                    <button onclick="app.showHub()" class="font-mono text-[10px] bg-obsidian border border-borderDim hover:border-ochre px-2.5 py-1.5 rounded text-creamMuted hover:text-cream">
+                    <button onclick="app.showHub()" class="shrink-0 whitespace-nowrap font-mono text-[10px] bg-obsidian border border-borderDim hover:border-ochre px-2.5 py-1.5 rounded text-creamMuted hover:text-cream">
                         [ CLOSE ]
                     </button>
                 </div>
@@ -458,12 +694,12 @@
     <!-- SCENARIO INDEX MODAL (Quick Jump to any of the 20 dilemmas) -->
     <div id="modal-picker" class="fixed inset-0 z-50 hidden bg-obsidian/85 backdrop-blur-md flex items-center justify-center p-4">
         <div class="bg-panel border-2 border-borderDim rounded-2xl max-w-md w-full p-5 space-y-4 max-h-[85vh] flex flex-col shadow-2xl">
-            <div class="flex items-center justify-between border-b border-borderDim pb-3">
+            <div class="flex items-center justify-between gap-2 border-b border-borderDim pb-3">
                 <div>
                     <div id="picker-deck-subtitle" class="font-mono text-[10px] text-ochre uppercase">DECK INDEX</div>
                     <h3 id="picker-deck-title" class="font-serif italic text-2xl text-cream">Select Scenario</h3>
                 </div>
-                <button onclick="app.closeScenarioPicker()" class="font-mono text-xs text-creamMuted hover:text-cream bg-obsidian px-2.5 py-1 rounded border border-borderDim">
+                <button onclick="app.closeScenarioPicker()" class="shrink-0 whitespace-nowrap font-mono text-xs text-creamMuted hover:text-cream bg-obsidian px-2.5 py-1 rounded border border-borderDim">
                     [ ESC ]
                 </button>
             </div>
@@ -494,7 +730,13 @@
     <!-- ========================================== -->
     <!-- APPLICATION ENGINE & 20 DETAILED SCENARIOS -->
     <!-- ========================================== -->
-    <script>
+    <script type="module">
+        import { sceneDirector } from '@compendium/compendium-3d.js';
+        import { scenesP1 } from '@compendium/compendium-scenes-p1.js';
+        import { scenesP2 } from '@compendium/compendium-scenes-p2.js';
+
+        const REPO_ROOT = location.pathname.includes('/games/puzzles/') ? '../..' : '.';
+
         // Multi-Layered Web Audio API Synthesizer
         const soundEngine = {
             ctx: null,
@@ -505,7 +747,7 @@
                     this.ctx = new AudioCtx();
                 }
                 if (this.ctx && this.ctx.state === 'suspended') {
-                    this.ctx.resume();
+                    this.ctx.resume()?.catch?.(() => {});
                 }
             },
             toggleMute() {
@@ -611,49 +853,7 @@
                         deltas: { util: -12, deon: 15, neur: 6, absu: 4 },
                         analysis: 'You prioritized Deontological Non-Maleficence. You refused to become an instrument of homicide, preserving moral purity while five died.'
                     }
-                ],
-                svg: `<svg viewBox="0 0 360 190" class="w-full h-full">
-                    <rect width="360" height="190" fill="#f4f3ef"/>
-                    <!-- Perspective Grid -->
-                    <g stroke="#e5e4de" stroke-width="1">
-                        <line x1="0" y1="45" x2="360" y2="45"/><line x1="0" y1="95" x2="360" y2="95"/><line x1="0" y1="145" x2="360" y2="145"/>
-                        <line x1="70" y1="0" x2="70" y2="190"/><line x1="180" y1="0" x2="180" y2="190"/><line x1="290" y1="0" x2="290" y2="190"/>
-                    </g>
-                    <!-- Sleepers & Tracks -->
-                    <path d="M 20 105 L 165 105 L 330 50" fill="none" stroke="#476b5b" stroke-width="3.5"/>
-                    <path d="M 165 105 L 330 150" fill="none" stroke="#93642f" stroke-width="3" stroke-dasharray="6 4"/>
-                    <!-- 5 Workers on Upper Track -->
-                    <g transform="translate(250, 38)">
-                        <circle cx="0" cy="24" r="6" fill="#a94e42" class="svg-heartbeat"/>
-                        <circle cx="15" cy="19" r="6" fill="#a94e42" class="svg-heartbeat"/>
-                        <circle cx="30" cy="14" r="6" fill="#a94e42" class="svg-heartbeat"/>
-                        <circle cx="45" cy="9" r="6" fill="#a94e42" class="svg-heartbeat"/>
-                        <circle cx="60" cy="4" r="6" fill="#a94e42" class="svg-heartbeat"/>
-                        <text x="-5" y="-4" fill="#a94e42" font-family="Space Mono" font-size="9">5 TIED WORKERS</text>
-                    </g>
-                    <!-- 1 Worker on Lower Spur -->
-                    <g transform="translate(275, 142)">
-                        <circle cx="0" cy="0" r="6.5" fill="#93642f"/>
-                        <text x="-20" y="18" fill="#93642f" font-family="Space Mono" font-size="9">1 WORKER</text>
-                    </g>
-                    <!-- Switch Lever Box -->
-                    <g transform="translate(155, 118)">
-                        <rect x="-10" y="10" width="20" height="10" rx="2" fill="#d6d5ce" stroke="#476b5b"/>
-                        <line x1="0" y1="10" x2="8" y2="-12" stroke="#242622" stroke-width="2.5"/>
-                        <circle cx="8" cy="-12" r="4.5" fill="#93642f" class="svg-pulse-ring"/>
-                    </g>
-                    <!-- Animated Chugging Tram -->
-                    <g class="svg-chug">
-                        <circle cx="62" cy="68" r="6" fill="#93642f" opacity="0.5" class="svg-smoke-1"/>
-                        <circle cx="75" cy="65" r="5" fill="#476b5b" opacity="0.5" class="svg-smoke-2"/>
-                        <rect x="45" y="75" width="68" height="32" rx="5" fill="#a94e42" stroke="#242622" stroke-width="1.5"/>
-                        <rect x="53" y="81" width="14" height="11" rx="1.5" fill="#f4f3ef"/>
-                        <rect x="72" y="81" width="14" height="11" rx="1.5" fill="#f4f3ef"/>
-                        <rect x="91" y="81" width="14" height="11" rx="1.5" fill="#93642f"/>
-                        <circle cx="60" cy="109" r="5" fill="#242622"/>
-                        <circle cx="98" cy="109" r="5" fill="#242622"/>
-                    </g>
-                </svg>`
+                ]
             },
             {
                 id: 'p1_2',
@@ -682,37 +882,7 @@
                         deltas: { util: -10, deon: 16, neur: 2, absu: 0 },
                         analysis: 'You upheld Kant’s Second Formulation: never treat a human being merely as a means to an end, even when five lives hang in the balance.'
                     }
-                ],
-                svg: `<svg viewBox="0 0 360 190" class="w-full h-full">
-                    <rect width="360" height="190" fill="#f4f3ef"/>
-                    <!-- Lower Track -->
-                    <line x1="15" y1="152" x2="345" y2="152" stroke="#476b5b" stroke-width="3"/>
-                    <!-- Trolley Below -->
-                    <g class="svg-chug">
-                        <rect x="45" y="126" width="56" height="24" rx="4" fill="#a94e42" stroke="#242622"/>
-                        <polygon points="101,130 135,118 135,152 101,148" fill="#93642f" opacity="0.25"/>
-                    </g>
-                    <!-- 5 Workers Right -->
-                    <g transform="translate(275, 144)">
-                        <circle cx="0" cy="0" r="5" fill="#a94e42"/><circle cx="12" cy="0" r="5" fill="#a94e42"/><circle cx="24" cy="0" r="5" fill="#a94e42"/><circle cx="36" cy="0" r="5" fill="#a94e42"/><circle cx="48" cy="0" r="5" fill="#a94e42"/>
-                    </g>
-                    <!-- Overpass Footbridge -->
-                    <rect x="95" y="68" width="170" height="14" fill="#ffffff" stroke="#476b5b" stroke-width="1.5"/>
-                    <line x1="105" y1="52" x2="255" y2="52" stroke="#93642f" stroke-width="1.5" stroke-dasharray="4 2"/>
-                    <!-- Heavy Stranger Leaning -->
-                    <g class="svg-float" transform="translate(185, 42)">
-                        <circle cx="0" cy="0" r="14" fill="#93642f" stroke="#242622" stroke-width="1.5"/>
-                        <circle cx="0" cy="-16" r="6" fill="#242622"/>
-                    </g>
-                    <!-- Subject (You) Behind Him -->
-                    <g transform="translate(145, 44)">
-                        <circle cx="0" cy="-14" r="5.5" fill="#476b5b"/>
-                        <rect x="-5" y="-7" width="10" height="22" rx="3" fill="#476b5b"/>
-                        <line x1="6" y1="-2" x2="20" y2="-2" stroke="#a94e42" stroke-width="2.5"/>
-                    </g>
-                    <!-- Trajectory Arrow -->
-                    <path d="M 195 75 Q 210 110 195 140" fill="none" stroke="#a94e42" stroke-width="2" stroke-dasharray="4 3"/>
-                </svg>`
+                ]
             },
             {
                 id: 'p1_3',
@@ -741,29 +911,7 @@
                         deltas: { util: -18, deon: -18, neur: 6, absu: 18 },
                         analysis: 'Chillingly consistent with how modern consumers treat distant global suffering—you simply applied remote indifference to your local pond.'
                     }
-                ],
-                svg: `<svg viewBox="0 0 360 190" class="w-full h-full">
-                    <rect width="360" height="190" fill="#f4f3ef"/>
-                    <!-- Pond Ripples -->
-                    <ellipse cx="220" cy="115" rx="105" ry="48" fill="#476b5b" opacity="0.1" stroke="#476b5b" stroke-width="1.5"/>
-                    <ellipse cx="220" cy="115" rx="68" ry="30" fill="none" stroke="#476b5b" stroke-width="1.2" class="svg-pulse-ring"/>
-                    <ellipse cx="220" cy="115" rx="35" ry="16" fill="none" stroke="#a94e42" stroke-width="1.5" class="svg-pulse-ring"/>
-                    <!-- Flailing Child -->
-                    <g class="svg-float" transform="translate(220, 110)">
-                        <circle cx="0" cy="0" r="7" fill="#a94e42"/>
-                        <line x1="-12" y1="-12" x2="-4" y2="-3" stroke="#242622" stroke-width="2.5"/>
-                        <line x1="12" y1="-12" x2="4" y2="-3" stroke="#242622" stroke-width="2.5"/>
-                        <text x="-28" y="-18" fill="#a94e42" font-family="Space Mono" font-size="9">SOS // 0.8M DEPTH</text>
-                    </g>
-                    <!-- Bank & You in $4,000 Suit -->
-                    <path d="M 0 135 Q 80 125 110 175 L 0 190 Z" fill="#ffffff" stroke="#93642f" stroke-width="1.5"/>
-                    <g transform="translate(65, 95)">
-                        <circle cx="0" cy="-22" r="7" fill="#242622"/>
-                        <polygon points="-10,-12 10,-12 13,22 -13,22" fill="#93642f"/>
-                        <polygon points="-3,-12 3,-12 1,6 -1,6" fill="#f4f3ef"/>
-                        <text x="-38" y="-35" fill="#93642f" font-family="Space Mono" font-size="9">$4,000 BESPOKE</text>
-                    </g>
-                </svg>`
+                ]
             },
             {
                 id: 'p1_4',
@@ -792,25 +940,7 @@
                         deltas: { util: -12, deon: 18, neur: 0, absu: -4 },
                         analysis: 'You recognized that institutional trust and bodily autonomy outweigh raw body-count arithmetic.'
                     }
-                ],
-                svg: `<svg viewBox="0 0 360 190" class="w-full h-full">
-                    <rect width="360" height="190" fill="#f4f3ef"/>
-                    <!-- Left Healthy Donor Bed -->
-                    <rect x="25" y="45" width="105" height="100" rx="6" fill="#ffffff" stroke="#476b5b" stroke-width="1.5"/>
-                    <circle cx="77" cy="85" r="14" fill="#a94e42" class="svg-heartbeat"/>
-                    <polyline points="40,122 60,122 68,108 76,134 84,115 92,122 115,122" fill="none" stroke="#476b5b" stroke-width="2"/>
-                    <text x="38" y="63" fill="#476b5b" font-family="Space Mono" font-size="9">1 HEALTHY DONOR</text>
-                    <!-- Distribution Conduit -->
-                    <path d="M 130 95 L 205 40 M 130 95 L 205 68 M 130 95 L 205 95 M 130 95 L 205 122 M 130 95 L 205 150" stroke="#93642f" stroke-width="1.5" stroke-dasharray="4 3"/>
-                    <!-- 5 Critical Recipients -->
-                    <g transform="translate(210, 26)" font-family="Space Mono" font-size="8" fill="#242622">
-                        <rect x="0" y="0" width="120" height="22" rx="3" fill="#ffffff" stroke="#a94e42"/><text x="10" y="14">WARD 01 // HEART</text>
-                        <rect x="0" y="28" width="120" height="22" rx="3" fill="#ffffff" stroke="#a94e42"/><text x="10" y="42">WARD 02 // LUNG L</text>
-                        <rect x="0" y="56" width="120" height="22" rx="3" fill="#ffffff" stroke="#a94e42"/><text x="10" y="70">WARD 03 // LUNG R</text>
-                        <rect x="0" y="84" width="120" height="22" rx="3" fill="#ffffff" stroke="#a94e42"/><text x="10" y="98">WARD 04 // KIDNEY L</text>
-                        <rect x="0" y="112" width="120" height="22" rx="3" fill="#ffffff" stroke="#a94e42"/><text x="10" y="126">WARD 05 // KIDNEY R</text>
-                    </g>
-                </svg>`
+                ]
             },
             {
                 id: 'p1_5',
@@ -839,22 +969,7 @@
                         deltas: { util: -6, deon: -12, neur: 10, absu: 12 },
                         analysis: 'You played the dominant game-theoretic strategy. Individual rationality triumphed over collective welfare.'
                     }
-                ],
-                svg: `<svg viewBox="0 0 360 190" class="w-full h-full">
-                    <rect width="360" height="190" fill="#f4f3ef"/>
-                    <!-- Cell A -->
-                    <rect x="25" y="30" width="135" height="130" rx="6" fill="#eeede8" stroke="#476b5b" stroke-width="1.5"/>
-                    <polygon points="92,32 55,130 130,130" fill="#476b5b" opacity="0.12" class="svg-flicker"/>
-                    <circle cx="92" cy="105" r="11" fill="#476b5b"/>
-                    <text x="48" y="148" fill="#476b5b" font-family="Space Mono" font-size="9">CELL A // SUBJECT</text>
-                    <!-- Soundproof Wall Divider -->
-                    <line x1="180" y1="15" x2="180" y2="175" stroke="#a94e42" stroke-width="3" stroke-dasharray="6 4"/>
-                    <!-- Cell B -->
-                    <rect x="200" y="30" width="135" height="130" rx="6" fill="#eeede8" stroke="#93642f" stroke-width="1.5"/>
-                    <polygon points="267,32 230,130 305,130" fill="#93642f" opacity="0.12" class="svg-flicker"/>
-                    <circle cx="267" cy="105" r="11" fill="#93642f"/>
-                    <text x="218" y="148" fill="#93642f" font-family="Space Mono" font-size="9">CELL B // PARTNER</text>
-                </svg>`
+                ]
             },
             {
                 id: 'p1_6',
@@ -883,20 +998,7 @@
                         deltas: { util: -14, deon: 12, neur: 8, absu: 6 },
                         analysis: 'Kohlberg Stage 4 legalism: you prioritized the stability of institutional property statutes over an individual life.'
                     }
-                ],
-                svg: `<svg viewBox="0 0 360 190" class="w-full h-full">
-                    <rect width="360" height="190" fill="#f4f3ef"/>
-                    <!-- Pharmacy Window -->
-                    <rect x="85" y="30" width="190" height="125" rx="8" fill="#ffffff" stroke="#476b5b" stroke-width="2"/>
-                    <!-- Glowing Radium Vial -->
-                    <g class="svg-float" transform="translate(180, 92)">
-                        <circle cx="0" cy="0" r="28" fill="#476b5b" opacity="0.15" class="svg-pulse-ring"/>
-                        <rect x="-10" y="-18" width="20" height="36" rx="4" fill="#476b5b" stroke="#242622" stroke-width="1.5"/>
-                        <text x="-38" y="34" fill="#93642f" font-family="Space Mono" font-size="9">RADIUM // $2,000</text>
-                    </g>
-                    <!-- Crowbar Icon -->
-                    <path d="M 42 135 L 95 85 C 102 78 110 85 104 92" fill="none" stroke="#a94e42" stroke-width="4" stroke-linecap="round"/>
-                </svg>`
+                ]
             },
             {
                 id: 'p1_7',
@@ -925,21 +1027,7 @@
                         deltas: { util: -6, deon: 12, neur: 6, absu: -10 },
                         analysis: 'You validated Nozick’s thesis: human flourishing requires agency and truth, not merely pleasurable neural states.'
                     }
-                ],
-                svg: `<svg viewBox="0 0 360 190" class="w-full h-full">
-                    <rect width="360" height="190" fill="#f4f3ef"/>
-                    <!-- Cryo Tank -->
-                    <rect x="115" y="22" width="130" height="145" rx="22" fill="#eeede8" stroke="#476b5b" stroke-width="2.5"/>
-                    <circle cx="180" cy="88" r="38" fill="#6d7185" opacity="0.22" class="svg-pulse-ring"/>
-                    <!-- Floating Brain / Subject -->
-                    <g class="svg-float" transform="translate(180, 88)">
-                        <ellipse cx="0" cy="0" rx="24" ry="18" fill="#93642f" stroke="#242622" stroke-width="1.5"/>
-                        <path d="M -12 0 Q 0 -10 12 0 M -10 6 Q 0 -2 10 6" fill="none" stroke="#f4f3ef" stroke-width="2"/>
-                    </g>
-                    <!-- Neural Cables -->
-                    <path d="M 40 50 Q 90 50 155 75 M 40 130 Q 95 130 158 100 M 320 60 Q 260 60 205 78" fill="none" stroke="#476b5b" stroke-width="2"/>
-                    <text x="133" y="152" fill="#476b5b" font-family="Space Mono" font-size="9">BLISS_INDEX: 99.9%</text>
-                </svg>`
+                ]
             },
             {
                 id: 'p1_8',
@@ -968,15 +1056,7 @@
                         deltas: { util: -16, deon: 22, neur: 4, absu: 0 },
                         analysis: 'Kantian Absolutist: *"Fiat justitia, ruat caelum"* (Let justice be done, though the heavens fall).'
                     }
-                ],
-                svg: `<svg viewBox="0 0 360 190" class="w-full h-full">
-                    <rect width="360" height="190" fill="#f4f3ef"/>
-                    <!-- Countdown Clock -->
-                    <rect x="85" y="45" width="190" height="82" rx="8" fill="#ffffff" stroke="#a94e42" stroke-width="2.5"/>
-                    <circle cx="180" cy="86" r="55" fill="none" stroke="#a94e42" stroke-width="1" class="svg-pulse-ring"/>
-                    <text x="108" y="102" fill="#a94e42" font-family="Space Mono" font-weight="bold" font-size="42" class="svg-flicker">04:59</text>
-                    <text x="112" y="152" fill="#93642f" font-family="Space Mono" font-size="9">BLAST RADIUS: 4,000,000 POP</text>
-                </svg>`
+                ]
             },
             {
                 id: 'p1_9',
@@ -1005,19 +1085,7 @@
                         deltas: { util: -8, deon: -18, neur: -2, absu: 18 },
                         analysis: 'You proved Glaucon right: morality for you functions primarily as a social contract enforced by surveillance.'
                     }
-                ],
-                svg: `<svg viewBox="0 0 360 190" class="w-full h-full">
-                    <rect width="360" height="190" fill="#f4f3ef"/>
-                    <!-- Glowing Ring of Gyges -->
-                    <g class="svg-float" transform="translate(180, 92)">
-                        <circle cx="0" cy="0" r="52" fill="none" stroke="#93642f" stroke-width="1.5" stroke-dasharray="4 4" class="svg-pulse-ring"/>
-                        <circle cx="0" cy="0" r="34" fill="none" stroke="#93642f" stroke-width="9"/>
-                        <!-- All-Seeing Eye Inside Ring -->
-                        <path d="M -20 0 Q 0 -16 20 0 Q 0 16 -20 0 Z" fill="#f4f3ef" stroke="#476b5b" stroke-width="2"/>
-                        <circle cx="0" cy="0" r="6" fill="#476b5b"/>
-                    </g>
-                    <text x="115" y="168" fill="#93642f" font-family="Space Mono" font-size="9">SURVEILLANCE_DETECTION: 0.0%</text>
-                </svg>`
+                ]
             },
             {
                 id: 'p1_10',
@@ -1046,25 +1114,7 @@
                         deltas: { util: 22, deon: -10, neur: 6, absu: 18 },
                         analysis: 'Biting the bullet on Total Utilitarianism! You multiplied lukewarm existence by 100 trillion and declared victory.'
                     }
-                ],
-                svg: `<svg viewBox="0 0 360 190" class="w-full h-full">
-                    <rect width="360" height="190" fill="#f4f3ef"/>
-                    <!-- World A Left -->
-                    <rect x="22" y="28" width="140" height="132" rx="6" fill="#ffffff" stroke="#93642f" stroke-width="1.5"/>
-                    <circle cx="92" cy="82" r="24" fill="#93642f" opacity="0.2" class="svg-pulse-ring"/>
-                    <circle cx="78" cy="82" r="6" fill="#93642f"/><circle cx="106" cy="82" r="6" fill="#93642f"/><circle cx="92" cy="66" r="6" fill="#93642f"/>
-                    <text x="36" y="142" fill="#93642f" font-family="Space Mono" font-size="9">WORLD A: 10M ECSTATIC</text>
-                    <!-- World Z Right -->
-                    <rect x="198" y="28" width="140" height="132" rx="6" fill="#ffffff" stroke="#476b5b" stroke-width="1.5"/>
-                    <g fill="#476b5b" opacity="0.75">
-                        <circle cx="218" cy="50" r="2"/><circle cx="233" cy="50" r="2"/><circle cx="248" cy="50" r="2"/><circle cx="263" cy="50" r="2"/><circle cx="278" cy="50" r="2"/><circle cx="293" cy="50" r="2"/><circle cx="308" cy="50" r="2"/><circle cx="323" cy="50" r="2"/>
-                        <circle cx="218" cy="66" r="2"/><circle cx="233" cy="66" r="2"/><circle cx="248" cy="66" r="2"/><circle cx="263" cy="66" r="2"/><circle cx="278" cy="66" r="2"/><circle cx="293" cy="66" r="2"/><circle cx="308" cy="66" r="2"/><circle cx="323" cy="66" r="2"/>
-                        <circle cx="218" cy="82" r="2"/><circle cx="233" cy="82" r="2"/><circle cx="248" cy="82" r="2"/><circle cx="263" cy="82" r="2"/><circle cx="278" cy="82" r="2"/><circle cx="293" cy="82" r="2"/><circle cx="308" cy="82" r="2"/><circle cx="323" cy="82" r="2"/>
-                        <circle cx="218" cy="98" r="2"/><circle cx="233" cy="98" r="2"/><circle cx="248" cy="98" r="2"/><circle cx="263" cy="98" r="2"/><circle cx="278" cy="98" r="2"/><circle cx="293" cy="98" r="2"/><circle cx="308" cy="98" r="2"/><circle cx="323" cy="98" r="2"/>
-                        <circle cx="218" cy="114" r="2"/><circle cx="233" cy="114" r="2"/><circle cx="248" cy="114" r="2"/><circle cx="263" cy="114" r="2"/><circle cx="278" cy="114" r="2"/><circle cx="293" cy="114" r="2"/><circle cx="308" cy="114" r="2"/><circle cx="323" cy="114" r="2"/>
-                    </g>
-                    <text x="208" y="142" fill="#476b5b" font-family="Space Mono" font-size="9">WORLD Z: 100T POTATOES</text>
-                </svg>`
+                ]
             }
         ];
 
@@ -1099,23 +1149,7 @@
                         deltas: { util: 8, deon: 10, neur: 14, absu: 12 },
                         analysis: 'Diagnosis: Forced Weather Commentator. You sacrificed authentic silence on the altar of corporate geniality.'
                     }
-                ],
-                svg: `<svg viewBox="0 0 360 190" class="w-full h-full">
-                    <rect width="360" height="190" fill="#f4f3ef"/>
-                    <!-- Elevator Shaft & Doors -->
-                    <rect x="95" y="18" width="170" height="154" rx="4" fill="#ffffff" stroke="#476b5b" stroke-width="2"/>
-                    <line x1="180" y1="42" x2="180" y2="172" stroke="#d6d5ce" stroke-width="2"/>
-                    <!-- Digital Floor Header -->
-                    <rect x="145" y="23" width="70" height="16" rx="2" fill="#f4f3ef" stroke="#93642f"/>
-                    <text x="157" y="34" fill="#a94e42" font-family="Space Mono" font-size="10" class="svg-flicker">FL 07 // STALL</text>
-                    <!-- You (Corner Staring Up) -->
-                    <circle cx="132" cy="110" r="10" fill="#476b5b"/>
-                    <rect x="122" y="122" width="20" height="36" rx="3" fill="#476b5b"/>
-                    <!-- Coughing Coworker -->
-                    <circle cx="228" cy="110" r="10" fill="#93642f"/>
-                    <rect x="218" y="122" width="20" height="36" rx="3" fill="#93642f"/>
-                    <circle cx="205" cy="105" r="12" fill="none" stroke="#a94e42" stroke-dasharray="3 2" class="svg-pulse-ring"/>
-                </svg>`
+                ]
             },
             {
                 id: 'p2_2',
@@ -1144,18 +1178,7 @@
                         deltas: { util: -12, deon: -10, neur: -4, absu: 20 },
                         analysis: 'True Executive Material! By doing nothing, you protected shareholder alignment and avoided a meeting.'
                     }
-                ],
-                svg: `<svg viewBox="0 0 360 190" class="w-full h-full">
-                    <rect width="360" height="190" fill="#f4f3ef"/>
-                    <path d="M 20 95 L 160 95 L 320 45" fill="none" stroke="#476b5b" stroke-width="3"/>
-                    <path d="M 160 95 L 320 145" fill="none" stroke="#93642f" stroke-width="3"/>
-                    <g class="svg-chug">
-                        <rect x="40" y="72" width="75" height="28" rx="4" fill="#6d7185" stroke="#242622"/>
-                        <text x="48" y="90" fill="#242622" font-family="Space Mono" font-size="9">Q3 SYNERGY</text>
-                    </g>
-                    <text x="225" y="38" fill="#476b5b" font-family="Space Mono" font-size="9">5 UNPAID INTERNS</text>
-                    <text x="225" y="164" fill="#93642f" font-family="Space Mono" font-size="9">1 UNVESTED VP</text>
-                </svg>`
+                ]
             },
             {
                 id: 'p2_3',
@@ -1184,21 +1207,7 @@
                         deltas: { util: 16, deon: -4, neur: -12, absu: 8 },
                         analysis: 'Diagnosis: Room Vigilante. Ten silent sufferers in the room secretly worshipped you while pretending to look at their shoes.'
                     }
-                ],
-                svg: `<svg viewBox="0 0 360 190" class="w-full h-full">
-                    <rect width="360" height="190" fill="#f4f3ef"/>
-                    <!-- Flickering Fluorescent Light -->
-                    <rect x="90" y="16" width="180" height="8" rx="4" fill="#476b5b" class="svg-flicker"/>
-                    <!-- Blaring TV -->
-                    <rect x="35" y="42" width="85" height="55" rx="4" fill="#ffffff" stroke="#a94e42" stroke-width="2"/>
-                    <text x="47" y="74" fill="#a94e42" font-family="Space Mono" font-size="10">VOL: 88%</text>
-                    <!-- Speakerphone Guy -->
-                    <g transform="translate(245, 105)">
-                        <circle cx="0" cy="0" r="28" fill="none" stroke="#93642f" stroke-width="1.5" class="svg-pulse-ring"/>
-                        <circle cx="0" cy="0" r="12" fill="#93642f"/>
-                        <text x="-48" y="36" fill="#93642f" font-family="Space Mono" font-size="9">MARIMBA RING x14</text>
-                    </g>
-                </svg>`
+                ]
             },
             {
                 id: 'p2_4',
@@ -1227,19 +1236,7 @@
                         deltas: { util: -4, deon: -6, neur: 10, absu: 18 },
                         analysis: 'Diagnosis: Digital Ghost. Refusing to perceive notifications is the ultimate 21st-century defense mechanism.'
                     }
-                ],
-                svg: `<svg viewBox="0 0 360 190" class="w-full h-full">
-                    <rect width="360" height="190" fill="#f4f3ef"/>
-                    <rect x="95" y="18" width="170" height="154" rx="14" fill="#ffffff" stroke="#476b5b" stroke-width="2"/>
-                    <g transform="translate(108, 40)" font-family="Space Mono" font-size="8">
-                        <rect x="0" y="0" width="144" height="28" rx="4" fill="#f4f3ef" stroke="#a94e42"/>
-                        <text x="8" y="17" fill="#a94e42">Read Tue 11:42 PM (No Reply)</text>
-                        <rect x="0" y="36" width="144" height="28" rx="4" fill="#f4f3ef" stroke="#93642f"/>
-                        <text x="8" y="53" fill="#93642f">Ex reacted 🔥 to your story</text>
-                        <rect x="0" y="72" width="144" height="28" rx="4" fill="#f4f3ef" stroke="#476b5b"/>
-                        <text x="8" y="89" fill="#476b5b">LinkedIn: Pick your brain?</text>
-                    </g>
-                </svg>`
+                ]
             },
             {
                 id: 'p2_5',
@@ -1268,20 +1265,7 @@
                         deltas: { util: -10, deon: 8, neur: 18, absu: 16 },
                         analysis: 'Zeno’s Disciple: you preserved plausible deniability by leaving a 2-gram crumb inside a giant cardboard box.'
                     }
-                ],
-                svg: `<svg viewBox="0 0 360 190" class="w-full h-full">
-                    <rect width="360" height="190" fill="#f4f3ef"/>
-                    <!-- Plate -->
-                    <circle cx="180" cy="112" r="52" fill="#ffffff" stroke="#242622" stroke-width="1.5"/>
-                    <circle cx="180" cy="112" r="38" fill="none" stroke="#d6d5ce" stroke-dasharray="3 3"/>
-                    <!-- 1/8th Pastry Sliver -->
-                    <path d="M 180 112 L 180 74 A 38 38 0 0 1 206 85 Z" fill="#93642f" stroke="#242622" stroke-width="1.5"/>
-                    <!-- Hovering Hand -->
-                    <g class="svg-hand-hover" transform="translate(175, 42)">
-                        <path d="M 0 0 L 18 12 L 10 24 L -8 12 Z" fill="#476b5b"/>
-                        <text x="-45" y="-10" fill="#476b5b" font-family="Space Mono" font-size="9">FRACTION: 1/8TH</text>
-                    </g>
-                </svg>`
+                ]
             },
             {
                 id: 'p2_6',
@@ -1310,16 +1294,7 @@
                         deltas: { util: 4, deon: 16, neur: 6, absu: -8 },
                         analysis: 'Kantian Duty Champion: you honored a promise made by your delusional Tuesday self.'
                     }
-                ],
-                svg: `<svg viewBox="0 0 360 190" class="w-full h-full">
-                    <rect width="360" height="190" fill="#f4f3ef"/>
-                    <!-- Couch -->
-                    <rect x="65" y="95" width="230" height="45" rx="10" fill="#ffffff" stroke="#6d7185" stroke-width="2"/>
-                    <rect x="85" y="82" width="190" height="18" rx="8" fill="#476b5b" opacity="0.3"/>
-                    <!-- Clock -->
-                    <text x="135" y="55" fill="#a94e42" font-family="Space Mono" font-size="22" font-weight="bold" class="svg-flicker">18:15 PM</text>
-                    <text x="108" y="162" fill="#93642f" font-family="Space Mono" font-size="9">RSVP ETA: 45 MINS // SWEATPANTS: ON</text>
-                </svg>`
+                ]
             },
             {
                 id: 'p2_7',
@@ -1348,19 +1323,7 @@
                         deltas: { util: -8, deon: 8, neur: 16, absu: 8 },
                         analysis: 'Diagnosis: Polite Sufferer. You traded 9 minutes of your finite lifespan to avoid looking eager in a grocery store.'
                     }
-                ],
-                svg: `<svg viewBox="0 0 360 190" class="w-full h-full">
-                    <rect width="360" height="190" fill="#f4f3ef"/>
-                    <!-- Lane 4 Blocked -->
-                    <rect x="45" y="45" width="115" height="32" rx="4" fill="#ffffff" stroke="#a94e42" stroke-width="1.5"/>
-                    <text x="55" y="65" fill="#a94e42" font-family="Space Mono" font-size="9">LANE 4 // 19 ITEMS</text>
-                    <!-- Lane 5 Open -->
-                    <rect x="200" y="45" width="115" height="32" rx="4" fill="#ffffff" stroke="#476b5b" stroke-width="2" class="svg-pulse-ring"/>
-                    <text x="212" y="65" fill="#476b5b" font-family="Space Mono" font-size="9">LANE 5 // OPEN!</text>
-                    <!-- Sprint Vector -->
-                    <path d="M 102 130 Q 180 115 255 88" fill="none" stroke="#93642f" stroke-width="2.5" stroke-dasharray="5 3"/>
-                    <circle cx="102" cy="130" r="9" fill="#93642f"/>
-                </svg>`
+                ]
             },
             {
                 id: 'p2_8',
@@ -1389,15 +1352,7 @@
                         deltas: { util: -10, deon: 16, neur: -8, absu: 20 },
                         analysis: 'Radical Truth-Teller: the AI screening filter rejected your application in 0.004 seconds, but Diogenes is proud of you.'
                     }
-                ],
-                svg: `<svg viewBox="0 0 360 190" class="w-full h-full">
-                    <rect width="360" height="190" fill="#f4f3ef"/>
-                    <rect x="55" y="28" width="250" height="134" rx="6" fill="#ffffff" stroke="#93642f" stroke-width="1.5"/>
-                    <text x="72" y="52" fill="#93642f" font-family="Space Mono" font-size="9">REQUIRED FIELD * // WORKDAY_PORTAL</text>
-                    <rect x="72" y="64" width="216" height="58" rx="4" fill="#f4f3ef" stroke="#d6d5ce"/>
-                    <text x="82" y="86" fill="#476b5b" font-family="Space Mono" font-size="9">"I need currency to exchange</text>
-                    <text x="82" y="102" fill="#476b5b" font-family="Space Mono" font-size="9">for food and shelter..."</text>
-                </svg>`
+                ]
             },
             {
                 id: 'p2_9',
@@ -1426,14 +1381,7 @@
                         deltas: { util: 10, deon: 14, neur: -8, absu: -6 },
                         analysis: 'Diagnosis: Stoic Early-Riser. Society both respects and deeply fears anyone who wakes on the first chime.'
                     }
-                ],
-                svg: `<svg viewBox="0 0 360 190" class="w-full h-full">
-                    <rect width="360" height="190" fill="#f4f3ef"/>
-                    <circle cx="180" cy="95" r="55" fill="#ffffff" stroke="#a94e42" stroke-width="2.5"/>
-                    <circle cx="180" cy="95" r="68" fill="none" stroke="#93642f" stroke-dasharray="4 4" class="svg-pulse-ring"/>
-                    <text x="142" y="102" fill="#a94e42" font-family="Space Mono" font-size="24" font-weight="bold">06:39</text>
-                    <text x="132" y="122" fill="#476b5b" font-family="Space Mono" font-size="8">[ SNOOZE +09:00 ]</text>
-                </svg>`
+                ]
             },
             {
                 id: 'p2_10',
@@ -1462,211 +1410,18 @@
                         deltas: { util: 8, deon: 4, neur: 16, absu: 8 },
                         analysis: 'Like medieval indulgences, you paid $1.00 to appease the glowing self-checkout deity.'
                     }
-                ],
-                svg: `<svg viewBox="0 0 360 190" class="w-full h-full">
-                    <rect width="360" height="190" fill="#f4f3ef"/>
-                    <!-- Infinite Shelves -->
-                    <g stroke="#476b5b" stroke-width="1.2" fill="#ffffff">
-                        <rect x="35" y="35" width="22" height="45"/><rect x="65" y="35" width="22" height="45"/><rect x="95" y="35" width="22" height="45"/>
-                        <rect x="35" y="95" width="22" height="45"/><rect x="65" y="95" width="22" height="45"/><rect x="95" y="95" width="22" height="45"/>
-                    </g>
-                    <!-- Self Checkout Screen -->
-                    <rect x="165" y="32" width="160" height="120" rx="8" fill="#ffffff" stroke="#93642f" stroke-width="2"/>
-                    <text x="180" y="62" fill="#242622" font-family="Space Mono" font-size="9">DONATE $1.00 TO END</text>
-                    <text x="180" y="76" fill="#93642f" font-family="Space Mono" font-size="9">EXISTENTIAL DREAD?</text>
-                    <rect x="180" y="98" width="60" height="28" rx="4" fill="#476b5b"/><text x="195" y="116" fill="#f4f3ef" font-family="Space Mono" font-weight="bold" font-size="9">YES $1</text>
-                    <rect x="250" y="98" width="60" height="28" rx="4" fill="#a94e42"/><text x="268" y="116" fill="#242622" font-family="Space Mono" font-weight="bold" font-size="9">NO $0</text>
-                </svg>`
+                ]
             }
         ];
 
         // ============================================================================
         // MAIN APPLICATION CONTROLLER
         // ============================================================================
-        // Each scene is a deterministic timeline: playback and revisits share the same final state.
-        const sceneDirector = {
-            frame: 0,
-            cancel() { cancelAnimationFrame(this.frame); this.frame = 0; },
-            person(x, y, index = 0) {
-                return `<g data-worker="${index}" transform="translate(${x} ${y})"><ellipse cy="3" rx="9" ry="3" fill="#242622" opacity=".12"/><circle cy="-21" r="4" fill="#c49b7b"/><path d="M-5-15H5L6-3H-6Z" fill="#f8f7f3" stroke="#565b55" stroke-width=".8"/><path d="M-3-3L-4 3M3-3L4 3" stroke="#516677" stroke-width="3"/></g>`;
-            },
-            trolleyScene(bridge = false, corporate = false) {
-                const main = bridge ? 'M15 143H350' : 'M15 104H158L350 48';
-                return `<svg viewBox="0 0 360 205" class="w-full h-full" role="img" aria-label="A trolley approaches people on the tracks">
-                    <rect width="360" height="205" fill="#deded8"/>
-                    <path d="${main}" fill="none" stroke="#92958e" stroke-width="12"/>
-                    ${bridge ? '' : '<path d="M158 104L350 160" fill="none" stroke="#92958e" stroke-width="12"/>'}
-                    <path d="${main}" fill="none" stroke="#deded8" stroke-width="7"/>
-                    ${bridge ? '' : '<path d="M158 104L350 160" fill="none" stroke="#deded8" stroke-width="7"/>'}
-                    <g data-main-workers>${Array.from({length:5},(_,i)=>this.person(253+i*17, bridge ? 143 : 76-i*5,i)).join('')}</g>
-                    ${bridge ? '<path d="M145 60H225M150 60V125M220 60V125M145 40H225" stroke="#777b74" stroke-width="4"/>' : `<g data-side-worker>${this.person(282,140)}</g>`}
-                    ${bridge ? `<g data-stranger>${this.person(195,58)}</g>${this.person(164,58)}` : `<g transform="translate(164 140)"><ellipse rx="12" ry="5" fill="#777b74"/><g data-lever><path d="M0 0L-10-23" stroke="#3c403b" stroke-width="3"/><circle cx="-10" cy="-23" r="4" fill="#a94e42"/></g></g>${this.person(140,153)}`}
-                    <g data-tram transform="translate(60 ${bridge ? 143 : 104})"><ellipse cy="5" rx="32" ry="5" fill="#242622" opacity=".12"/><rect x="-28" y="-37" width="56" height="34" rx="5" fill="#a94e42" stroke="#61392f"/><path d="M-28-13H28" stroke="#e9d7af" stroke-width="6"/><rect x="-22" y="-31" width="12" height="13" rx="2" fill="#dce1dc"/><rect x="-5" y="-31" width="12" height="13" rx="2" fill="#dce1dc"/><rect x="12" y="-31" width="10" height="13" rx="2" fill="#dce1dc"/><circle cx="-17" cy="0" r="5" fill="#3c403b"/><circle cx="17" cy="0" r="5" fill="#3c403b"/></g>
-                    <text x="18" y="24" fill="#666b63" font-size="10">${corporate ? 'Q3 restructuring, on rails.' : bridge ? 'One stranger. Five people below.' : 'One lever. Two possible futures.'}</text>
-                    <text x="248" y="${bridge ? 169 : 37}" fill="#666b63" font-size="9">${corporate ? '5 interns' : '5 workers'}</text>
-                    ${bridge ? '' : `<text x="264" y="174" fill="#666b63" font-size="9">${corporate ? '1 senior VP' : '1 worker'}</text>`}
-                </svg>`;
-            },
-            mount(scenario) {
-                const container = document.getElementById('svg-canvas-container');
-                container.innerHTML = ['p1_1','p1_2','p2_2'].includes(scenario.id)
-                    ? this.trolleyScene(scenario.id === 'p1_2', scenario.id === 'p2_2') : scenario.svg;
-                const svg = container.querySelector('svg');
-                svg.setAttribute('role', 'img');
-                svg.setAttribute('aria-label', scenario.title);
-                return svg;
-            },
-            prepare(scenario, choice) {
-                const svg = this.mount(scenario);
-                const a = choice.key === 'A';
-                const tracks = [];
-                const ns = 'http://www.w3.org/2000/svg';
-                const find = selector => typeof selector === 'string' ? svg.querySelector(selector) : selector;
-                const add = (markup) => { const g = document.createElementNS(ns, 'g'); g.innerHTML = markup; svg.appendChild(g); return g; };
-                const move = (selector, x, y, start = 0, end = 1, fade = false) => {
-                    const el = find(selector); if (!el) throw new Error(`Missing scene actor: ${scenario.id} ${selector}`);
-                    const wrapper = document.createElementNS(ns, 'g'); el.before(wrapper); wrapper.appendChild(el);
-                    tracks.push(t => { const p = Math.max(0, Math.min(1, (t-start)/(end-start))); const ease = p*p*(3-2*p); wrapper.setAttribute('transform', `translate(${x*ease} ${y*ease})`); if (fade) wrapper.style.opacity = 1-ease; });
-                    return wrapper;
-                };
-                const fade = (selector, start = .4, end = .8, opacity = 0) => {
-                    const el = find(selector); const initial = Number(el.getAttribute('opacity') || 1);
-                    tracks.push(t => {const p = Math.max(0, Math.min(1,(t-start)/(end-start)));el.style.opacity = initial+(opacity-initial)*p;});
-                };
-                const words = (selector, before, after, at = .6) => {const el = find(selector);tracks.push(t=>el.textContent = t < at ? before : after);};
-                const note = (text, x=180, y=180) => add(`<text x="${x}" y="${y}" text-anchor="middle" fill="#476b5b" font-size="10">${text}</text>`);
-                const message = text => { const el = note(text); tracks.push(t => el.style.opacity=Math.min(1,t*4)); return el; };
-                let outcome = '';
-                switch (scenario.id) {
-                    case 'p1_1': case 'p2_2': case 'p1_2': {
-                        const bridge = scenario.id === 'p1_2';
-                        const tram = find('[data-tram]');
-                        const startY = bridge ? 143 : 104;
-                        if (!bridge && a) {
-                            const lever = find('[data-lever]');
-                            tracks.push(t => lever.setAttribute('transform', `rotate(${Math.min(1,t/.18)*52})`));
-                        }
-                        if (bridge && a) { move('[data-stranger]', 0, 85, .08, .38); fade('[data-stranger]', .66, .8, .15); }
-                        tracks.push(t => {
-                            const p = Math.max(0,Math.min(1,(t-.2)/.72));
-                            let x,y;
-                            if (bridge) { x=60+(a ? 108 : 330)*p; y=startY; }
-                            else if(p<.32){x=60+98*p/.32;y=startY;}
-                            else {const q=(p-.32)/.68;x=158+232*q;y=104+(a?1:-1)*232*q*56/192;}
-                            tram.setAttribute('transform',`translate(${x} ${y})`);
-                        });
-                        if (!bridge || !a) {
-                            const target = find(!bridge && a ? '[data-side-worker]' : '[data-main-workers]');
-                            [...target.children].forEach((el,i)=>move(el, 10, 5, .58+i*.035, .73+i*.035, true));
-                        }
-                        outcome = a ? (bridge ? 'The trolley stops. Five survive; the stranger dies.' : 'The trolley takes the side track. One dies; five survive.') : 'The trolley stays on course. Five people die.';
-                        if (scenario.id==='p2_2') outcome = a ? 'Five interns saved. One VP lost. Your calendar gains a retrospective.' : 'Five interns lost. The VP and your calendar are untouched.';
-                        break;
-                    }
-                    case 'p1_3':
-                        move('g[transform="translate(65, 95)"]',a?105:-110,a?10:0,0,.45,!a);
-                        move('.svg-float',a?-110:0,a?20:22,.45,.9,!a);
-                        outcome=a?'You carry the child to safety. The suit is ruined.':'You walk away. The child slips beneath the water.';break;
-                    case 'p1_4': {
-                        fade('.svg-heartbeat',.2,.65,a?0:1);
-                        if(a) for(let i=0;i<5;i++){const organ=add('<circle cx="77" cy="85" r="4" fill="#a94e42"/>');move(organ,175, -48+i*28,.2+i*.04,.7+i*.04);}
-                        else fade('g',.3,.9,.15);
-                        const pulse=find('polyline');tracks.push(t=>{if(a&&t>.6)pulse.setAttribute('points','40,122 115,122');});
-                        outcome=a?'Five patients receive organs. The healthy donor dies.':'The donor is protected. Five patients cannot be saved.';break;
-                    }
-                    case 'p1_5':
-                        if(a) {message('You remain silent.');fade('polygon',.2,.8,.05);}
-                        else {const paper=add('<rect x="65" y="78" width="54" height="32" rx="3" fill="#f4f3ef" stroke="#666b63"/><path d="M74 90H106M74 98H97" stroke="#666b63"/>');move(paper,0,48,.2,.8);message('Confession signed.');}
-                        outcome=a?'You stay silent. Your partner’s decision is still unknown.':'You confess. Your sentence still depends on your partner.';break;
-                    case 'p1_6':
-                        move('path',a?28:-35,a?-20:20,0,.3,!a);
-                        if(a){const cracks=add('<path d="M120 55L163 87L135 116M163 87L212 48M163 87L215 130" stroke="#666b63" fill="none"/>');fade(cracks,.4,.65);move('.svg-float',-120,45,.4,.95);}
-                        outcome=a?'The glass breaks. You take the medicine for your wife.':'You leave the medicine behind the locked window.';break;
-                    case 'p1_7':
-                        if(a){move('svg > path',0,0);message('A lifetime of bliss begins.');const glow=find('svg > circle');tracks.push(t=>glow.style.opacity=.22+t*.5);}
-                        else {move('svg > path',-45,0,0,.55,true);move('.svg-float',95,10,.4,.95);}
-                        outcome=a?'You connect to the tank. The imagined life begins.':'You disconnect and return to the world outside.';break;
-                    case 'p1_8':
-                        words('text','04:59','04:58',.4);
-                        message(a?'Interrogation authorized.':'The boundary holds.');
-                        outcome=a?'You authorize torture. A reliable code is not guaranteed.':'You refuse torture. The countdown continues.';break;
-                    case 'p1_9':
-                        if(a)move('.svg-float',0,28,.15,.8);
-                        else {fade('.svg-float',.1,.85,.12);const coins=add('<circle cx="275" cy="136" r="9" fill="#93642f"/><circle cx="295" cy="136" r="9" fill="#93642f"/>');move(coins,-100,0,.4,.95,true);}
-                        outcome=a?'You set the ring down and keep your principles.':'You vanish. The coins vanish with you.';break;
-                    case 'p1_10': {
-                        const veil=add(`<rect x="${a?198:22}" y="28" width="140" height="132" rx="6" fill="#deded8"/>`);
-                        tracks.push(t=>veil.style.opacity=t*.88);
-                        const selected=add(`<rect x="${a?22:198}" y="28" width="140" height="132" rx="6" fill="none" stroke="#476b5b" stroke-width="3"/>`);tracks.push(t=>selected.style.opacity=t);
-                        outcome=a?'World A takes shape: fewer people, richer lives.':'World Z fills up: vast numbers, barely tolerable lives.';break;
-                    }
-                    case 'p2_1':
-                        if(a){move('circle[cx="132"]',-16,-3);move('rect[x="122"]',-16,0);message('Floor 12. Still floor 12.');}
-                        else {const chat=add('<rect x="120" y="56" width="120" height="26" rx="8" fill="#f4f3ef"/><text x="180" y="73" text-anchor="middle" font-size="10" fill="#242622">“Lovely weather…”</text>');move(chat,0,-6,0,.6);}
-                        outcome=a?'You edge away and stare at the floor indicator.':'You fill the stalled elevator with weekend small talk.';break;
-                    case 'p2_3':
-                        words('text', 'VOL: 88%', a?'VOL: 88%':'MUTED',.5);
-                        if(a){move('g',3,0,0,.3);message('You turn another magazine page.');}
-                        else {fade('.svg-pulse-ring',.2,.65);move('g',-12,0,0,.5);}
-                        outcome=a?'The noise continues. You keep your complaint to yourself.':'You turn down the TV and ask him to stop the speakerphone.';break;
-                    case 'p2_4':
-                        move('g',0,a?-12:30,0,.75,!a);
-                        if(a){const reply=add('<rect x="112" y="133" width="136" height="22" rx="4" fill="#476b5b"/><text x="180" y="147" text-anchor="middle" fill="#fff" font-size="9">Just following up again…</text>');tracks.push(t=>reply.style.opacity=Math.min(1,t*2));}
-                        else message('Airplane mode on.');
-                        outcome=a?'Another paragraph sent. The meeting invitation is accepted.':'You switch to airplane mode. The notifications disappear.';break;
-                    case 'p2_5':
-                        move('.svg-hand-hover',0,35,0,.4);
-                        if(a){move('svg > path',0,-60,.4,.85,true);fade('svg > circle',.65,1);}
-                        else {const pastry=find('svg > path');tracks.push(t=>pastry.setAttribute('d',t<.5?'M180 112L180 74A38 38 0 0 1 206 85Z':'M180 112L180 74A38 38 0 0 1 194 77Z'));message('1/16 remains.');}
-                        outcome=a?'You eat the last piece and clear the plate.':'You halve the sliver. The next person inherits the problem.';break;
-                    case 'p2_6': {
-                        const person=add(this.person(180,95));
-                        if(a){move(person,30,0);message('“So sorry. Stomach bug.”');}
-                        else {move(person,185,10,0,1,true);words('text','18:15','18:50',.7);}
-                        outcome=a?'Cancellation sent. You settle back onto the couch.':'You get dressed and head out to keep your promise.';break;
-                    }
-                    case 'p2_7':
-                        if(a)move('svg > circle',153,-42,.1,.85);
-                        else {const rival=add('<circle cx="102" cy="155" r="9" fill="#476b5b"/>');move(rival,153,-67,.1,.85);}
-                        outcome=a?'You reach Lane 5 first with your basket.':'The newcomer takes Lane 5. You keep waiting.';break;
-                    case 'p2_8': {
-                        const texts=svg.querySelectorAll('text');
-                        words(texts[1], '',a?'Since childhood, freight has':'I require currency for',.2);
-                        words(texts[2], '',a?'been my greatest passion.':'food and shelter.',.5);
-                        message('Application submitted.');outcome=a?'Your polished enthusiasm goes to the hiring portal.':'Your honest answer goes to the hiring portal.';break;
-                    }
-                    case 'p2_9': {
-                        const clock=find('text');tracks.push(t=>clock.textContent=a?['06:30','06:39','06:48','06:57','07:06'][Math.min(4,Math.floor(t*5))]:'06:30');
-                        words(svg.querySelectorAll('text')[1],'Alarm ringing',a?'One more snooze…':'Alarm off',.25);
-                        fade('svg > circle:nth-of-type(2)',.2,.8,a?.5:0);
-                        outcome=a?'Four snoozes later, it is 7:06. Time to rush.':'You switch off the alarm and get out of bed.';break;
-                    }
-                    case 'p2_10': {
-                        const tap=add(`<circle cx="${a?280:210}" cy="112" r="18" fill="none" stroke="#476b5b" stroke-width="3"/>`);fade(tap,.3,.7);
-                        const receipt=add(`<rect x="207" y="92" width="78" height="54" rx="3" fill="#f4f3ef" stroke="#666b63"/><text x="246" y="114" text-anchor="middle" font-size="10" fill="#242622">Donation</text><text x="246" y="133" text-anchor="middle" font-size="12" fill="#242622">${a?'$0.00':'$1.00'}</text>`);
-                        move(receipt,0,30,.35,.95);tracks.push(t=>receipt.style.opacity=Math.min(1,Math.max(0,(t-.3)*3)));
-                        outcome=a?'No donation added. Your receipt prints.':'One dollar added. Your receipt prints.';break;
-                    }
-                }
-                return { svg, outcome, draw(t) { tracks.forEach(track=>track(t)); svg.dataset.progress=t.toFixed(3); } };
-            },
-            play(scene, complete) {
-                this.cancel();
-                const duration = matchMedia('(prefers-reduced-motion: reduce)').matches ? 0 : 2300;
-                const start = performance.now();
-                const tick = now => {
-                    const progress = duration ? Math.min(1,(now-start)/duration) : 1;
-                    scene.draw(progress);
-                    if(progress<1) this.frame=requestAnimationFrame(tick);
-                    else { this.frame=0; complete(); }
-                };
-                scene.draw(0);
-                this.frame=requestAnimationFrame(tick);
-            }
-        };
-
         const app = {
             animating: false,
+            assetsReady: false,
+            readyPromise: null,
+            _renderToken: 0,
             currentDeckKey: 'part1',
             deckIndices: { part1: 0, part2: 0 },
             briefingOpen: false,
@@ -1678,6 +1433,22 @@
                 deon: 50, // Kantian / Deontological Rigidity
                 neur: 50, // Social Neurosis / Conflict Avoidance
                 absu: 50  // Existential Detachment / Absurdism
+            },
+
+            ensureAssetsPreloading() {
+                if (this.readyPromise) return this.readyPromise;
+                this.readyPromise = sceneDirector.init(
+                    { ...scenesP1, ...scenesP2 },
+                    `${REPO_ROOT}/games/puzzles/assets/compendium-glb`
+                ).then((loaded) => {
+                    this.assetsReady = true;
+                    return loaded;
+                }).catch((err) => {
+                    this.readyPromise = null;
+                    console.error('Failed to preload 3D assets:', err);
+                    throw err;
+                });
+                return this.readyPromise;
             },
 
             init() {
@@ -1702,6 +1473,7 @@
                 document.getElementById('view-stage').classList.add('hidden');
                 document.getElementById('view-dossier').classList.add('hidden');
                 document.getElementById('view-hub').classList.remove('hidden');
+                window.scrollTo({ top: 0, behavior: 'instant' });
                 this.updateDockActive('dock-hub');
                 this.updateHubCounts();
             },
@@ -1714,13 +1486,16 @@
                 document.getElementById('view-hub').classList.add('hidden');
                 document.getElementById('view-dossier').classList.add('hidden');
                 document.getElementById('view-stage').classList.remove('hidden');
+                window.scrollTo({ top: 0, behavior: 'instant' });
 
                 this.updateDockActive(deckKey === 'part1' ? 'dock-part1' : 'dock-part2');
                 this.renderStage();
             },
 
-            renderStage() {
+            renderStage(opts = {}) {
                 this.cancelAction();
+                const renderToken = this._renderToken;
+                const preload = this.ensureAssetsPreloading();
                 const deck = this.getCurrentDeck();
                 const idx = this.deckIndices[this.currentDeckKey];
                 const item = deck[idx];
@@ -1767,8 +1542,29 @@
                 document.getElementById('case-domain-badge').innerText = item.domain;
                 document.getElementById('case-author-badge').innerText = item.author;
 
-                // SVG Canvas
-                sceneDirector.mount(item);
+                // 3D Stage Canvas
+                const hasSyncReady = Boolean(sceneDirector && this.assetsReady);
+                const mountPromise = opts.skipSceneRedraw ? null : (
+                    hasSyncReady
+                        ? sceneDirector.mount(item).catch((err) => {
+                            console.error('Error mounting 3D stage:', err);
+                            return null;
+                        })
+                        : preload.then(() => {
+                            if (
+                                renderToken !== this._renderToken
+                                || this.animating
+                                || this.getCurrentScenario()?.id !== item.id
+                                || document.getElementById('view-stage').classList.contains('hidden')
+                            ) {
+                                return null;
+                            }
+                            return sceneDirector.mount(item);
+                        }).catch((err) => {
+                            console.error('Error mounting 3D stage:', err);
+                            return null;
+                        })
+                );
                 document.getElementById('scene-status').textContent = 'Choose an action to see what happens.';
                 document.getElementById('replay-action').disabled = true;
                 document.getElementById('svg-caption-pill').innerText = item.caption;
@@ -1810,9 +1606,30 @@
 
                 // If already answered, show debrief immediately
                 if (existingRecord) {
-                    const scene = sceneDirector.prepare(item, existingRecord.choice);
-                    scene.draw(1);
-                    document.getElementById('scene-status').textContent = scene.outcome;
+                    if (opts.skipSceneRedraw) {
+                        document.getElementById('scene-status').textContent = opts.outcome || '';
+                    } else if (hasSyncReady) {
+                        const scene = sceneDirector.prepare(item, existingRecord.choice);
+                        scene.draw(1);
+                        document.getElementById('scene-status').textContent = scene.outcome;
+                        if (!scene.outcome && mountPromise && typeof mountPromise.then === 'function') {
+                            mountPromise.then((entry) => {
+                                if (entry && renderToken === this._renderToken && this.getCurrentScenario()?.id === item.id && this.records[item.id]) {
+                                    document.getElementById('scene-status').textContent = entry.lastOutcome;
+                                }
+                            });
+                        }
+                    } else if (mountPromise && typeof mountPromise.then === 'function') {
+                        mountPromise.then((entry) => {
+                            if (!entry || renderToken !== this._renderToken || this.animating) return;
+                            if (this.getCurrentScenario()?.id !== item.id || document.getElementById('view-stage').classList.contains('hidden')) return;
+                            const rec = this.records[item.id];
+                            if (!rec) return;
+                            const scene = sceneDirector.prepare(item, rec.choice);
+                            scene.draw(1);
+                            document.getElementById('scene-status').textContent = scene.outcome || entry.lastOutcome || '';
+                        });
+                    }
                     document.getElementById('replay-action').disabled = false;
                     this.populateDebrief(item, existingRecord.choice);
                 } else {
@@ -1835,7 +1652,8 @@
             },
 
             cancelAction() {
-                sceneDirector.cancel();
+                this._renderToken = (this._renderToken || 0) + 1;
+                if (sceneDirector) sceneDirector.cancel();
                 this.animating = false;
                 document.getElementById('svg-stage-wrapper').setAttribute('aria-busy', 'false');
             },
@@ -1860,13 +1678,60 @@
                 stage.setAttribute('aria-busy', 'true');
                 stage.scrollIntoView({ behavior: 'instant', block: 'start' });
                 document.getElementById('scene-status').textContent = choice.text + '…';
-                const scene = sceneDirector.prepare(scenario, choice);
-                sceneDirector.play(scene, () => {
-                    this.records[scenario.id] = { deckKey: this.currentDeckKey, scenario, choice };
-                    this.recalculateTelemetry();
-                    this.updateHubCounts();
-                    this.renderStage();
-                });
+
+                const actionToken = this._renderToken;
+                const recoverFromPlaybackError = (err) => {
+                    console.error('Error during 3D choice playback:', err);
+                    if (actionToken !== this._renderToken || this.getCurrentScenario()?.id !== scenario.id) return;
+                    this.cancelAction();
+                    const rec = this.records[scenario.id];
+                    document.querySelectorAll('#choices-grid button').forEach((button, index) => {
+                        button.disabled = false;
+                        button.setAttribute('aria-pressed', String(!!(rec && rec.choice.key === scenario.choices[index]?.key)));
+                    });
+                    document.getElementById('replay-action').disabled = !rec;
+                    if (rec) {
+                        document.getElementById('scene-status').textContent = '';
+                        this.populateDebrief(scenario, rec.choice);
+                    } else {
+                        document.getElementById('scene-status').textContent = 'Choose an action to see what happens.';
+                    }
+                };
+
+                const startPlayback = () => {
+                    const scene = sceneDirector.prepare(scenario, choice);
+                    sceneDirector.play(
+                        scene,
+                        () => {
+                            this.records[scenario.id] = { deckKey: this.currentDeckKey, scenario, choice };
+                            this.recalculateTelemetry();
+                            this.updateHubCounts();
+                            this.renderStage({ skipSceneRedraw: true, outcome: scene.outcome });
+                        },
+                        (abortErr) => {
+                            recoverFromPlaybackError(abortErr || new Error('3D playback aborted'));
+                        }
+                    );
+                };
+
+                if (!this.assetsReady) {
+                    this.ensureAssetsPreloading()
+                        .then(() => {
+                            if (actionToken !== this._renderToken || !this.animating || this.getCurrentScenario()?.id !== scenario.id) return;
+                            return sceneDirector.mount(scenario);
+                        })
+                        .then(() => {
+                            if (actionToken !== this._renderToken || !this.animating || this.getCurrentScenario()?.id !== scenario.id) return;
+                            startPlayback();
+                        })
+                        .catch(recoverFromPlaybackError);
+                    return;
+                }
+                try {
+                    startPlayback();
+                } catch (err) {
+                    recoverFromPlaybackError(err);
+                }
             },
 
             populateDebrief(scenario, choice) {
@@ -2014,6 +1879,7 @@
                 document.getElementById('view-hub').classList.add('hidden');
                 document.getElementById('view-stage').classList.add('hidden');
                 document.getElementById('view-dossier').classList.remove('hidden');
+                window.scrollTo({ top: 0, behavior: 'instant' });
                 this.updateDockActive('dock-dossier');
 
                 const arch = this.computeArchetype();
@@ -2113,17 +1979,41 @@
                     `SUMMARY: ${arch.desc}`
                 ].join('\n');
 
+                let copied = false;
                 const textarea = document.createElement('textarea');
-                textarea.value = reportText;
-                document.body.appendChild(textarea);
-                textarea.select();
-                document.execCommand('copy');
-                document.body.removeChild(textarea);
+                try {
+                    textarea.value = reportText;
+                    textarea.setAttribute('readonly', '');
+                    textarea.style.position = 'fixed';
+                    textarea.style.opacity = '0';
+                    document.body.appendChild(textarea);
+                    textarea.select();
+                    if (typeof document.execCommand === 'function') {
+                        copied = Boolean(document.execCommand('copy'));
+                    }
+                } catch (_) {
+                } finally {
+                    if (textarea.parentNode) {
+                        textarea.parentNode.removeChild(textarea);
+                    }
+                }
+
+                if (!copied && typeof navigator !== 'undefined' && navigator.clipboard && typeof navigator.clipboard.writeText === 'function') {
+                    try {
+                        Promise.resolve(navigator.clipboard.writeText(reportText)).catch(() => {});
+                    } catch (_) {}
+                }
 
                 const btn = document.getElementById('copy-report-btn');
-                const orig = btn.innerText;
+                btn.dataset.origLabel ||= btn.textContent.trim();
                 btn.innerText = '✓ CLINICAL TRANSCRIPT COPIED TO CLIPBOARD';
-                setTimeout(() => { btn.innerText = orig; }, 2200);
+                if (this._copyResetTimer) {
+                    clearTimeout(this._copyResetTimer);
+                }
+                this._copyResetTimer = setTimeout(() => {
+                    btn.innerText = btn.dataset.origLabel;
+                    this._copyResetTimer = null;
+                }, 2200);
             },
 
             openScenarioPicker(deckKey) {
@@ -2187,15 +2077,28 @@
             },
 
             setupTouchGestures() {
-                let touchStartX = 0;
-                let touchEndX = 0;
+                let touchStartX = null;
                 const stage = document.getElementById('svg-stage-wrapper');
+                if (!stage) return;
                 stage.addEventListener('touchstart', e => {
-                    touchStartX = e.changedTouches[0].screenX;
+                    const t = e.changedTouches?.[0];
+                    if (!t) return;
+                    const x = t.clientX ?? t.screenX;
+                    if (typeof x !== 'number' || Number.isNaN(x)) return;
+                    touchStartX = x;
+                }, { passive: true });
+                stage.addEventListener('touchcancel', () => {
+                    touchStartX = null;
                 }, { passive: true });
                 stage.addEventListener('touchend', e => {
-                    touchEndX = e.changedTouches[0].screenX;
-                    const diff = touchStartX - touchEndX;
+                    if (touchStartX === null) return;
+                    const startX = touchStartX;
+                    touchStartX = null;
+                    const t = e.changedTouches?.[0];
+                    if (!t) return;
+                    const touchEndX = t.clientX ?? t.screenX;
+                    if (typeof touchEndX !== 'number' || Number.isNaN(touchEndX)) return;
+                    const diff = startX - touchEndX;
                     if (Math.abs(diff) > 50) {
                         if (diff > 0) this.nextScenario();
                         else this.prevScenario();
@@ -2204,7 +2107,16 @@
             }
         };
 
-        window.onload = () => app.init();
+        window.app = app;
+        window.soundEngine = soundEngine;
+        window.sceneDirector = sceneDirector;
+        window.__compendium3d = () => sceneDirector.getDiagnostics();
+
+        if (document.readyState === 'loading') {
+            window.addEventListener('DOMContentLoaded', () => app.init(), { once: true });
+        } else {
+            app.init();
+        }
     </script>
 </body>
 </html>
